@@ -1,0 +1,106 @@
+
+html, body, #root {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+  font-family: 'Inter', sans-serif;
+  background: #f0f2f5;
+  color: #333;
+}
+
+.marketwatch-widget {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  height: 100vh; 
+  width: 100vw;
+  padding: 40px;
+  box-sizing: border-box;
+  background: linear-gradient(145deg, #e3f2fd, #ffffff);
+}
+
+.marketwatch-widget.alert {
+  border: 3px solid #ff4d4f; 
+}
+
+.marketwatch-widget h3 {
+  font-size: 2.2rem;
+  color: #222;
+  margin-bottom: 30px;
+  font-weight: 600;
+}
+
+.chart-container {
+  width: 90%;
+  max-width: 1200px;
+  height: 400px; 
+  background-color: #fff;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.controls {
+  margin-top: 30px;
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+}
+
+.controls button {
+  padding: 10px 25px;
+  border: none;
+  border-radius: 8px;
+  background-color: #1890ff;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.controls button:hover {
+  background-color: #40a9ff;
+  transform: translateY(-2px);
+}
+
+.controls input {
+  width: 150px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  text-align: center;
+  font-size: 1rem;
+}
+
+.current-price {
+  margin-top: 25px;
+  font-size: 2rem;
+  font-weight: bold;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.current-price .trend {
+  margin-left: 12px;
+  font-size: 1.6rem;
+  transition: transform 0.3s ease;
+}
+
+.current-price .trend.up {
+  color: #52c41a; 
+}
+
+.current-price .trend.down {
+  color: #ff4d4f; 
+}
+
+.current-price .trend.neutral {
+  color: #1890ff;
+}
