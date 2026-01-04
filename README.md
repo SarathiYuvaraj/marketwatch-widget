@@ -1,46 +1,96 @@
-# Getting Started with Create React App
+MarketWatch Widget
+Overview
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+This project implements a real-time MarketWatch dashboard using React and TypeScript. The widget simulates a live financial data feed, visualizes recent price trends, and applies client-side business logic for alerts and trend detection.
 
-## Available Scripts
+Folder Structure
 
-In the project directory, you can run:
+marketwatch-widget
+│
+├── node_modules
+│
+├── public
+│
+├── src
+│   │
+│   ├── components
+│   │   │
+│   │   ├── MarketWatchStyles
+│   │   │   └── MarketWatchStyles.css
+│   │   │
+│   │   ├── Controls.tsx
+│   │   ├── MarketWatchWidget.css
+│   │   ├── MarketWatchWidget.tsx
+│   │   ├── PriceChart.tsx
+│   │   └── TrendIndicator.tsx
+│   │
+│   ├── services
+│   │   └── Pricefeedservice.ts
+│   │
+│   ├── types
+│   │
+│   ├── App.css
+│   ├── App.test.tsx
+│   ├── App.tsx
+│   ├── index.css
+│   └── index.tsx
+│
+├── package.json
+├── tsconfig.json
+└── README.txt
 
-### `npm start`
+Tech stack - React, TypeScript, CSS, Recharts.
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+Managing the Asynchronous Data Stream
+Mock Data Feed
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+A client-side service called PriceFeedService is used to simulate a WebSocket-style data stream. The service generates a random price value between 100.00 and 200.00 at a fixed interval of two seconds using setInterval.
 
-### `npm test`
+The service exposes methods to subscribe and unsubscribe to the data stream, as well as start and stop the feed. This design cleanly separates data generation from UI logic.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+Subscription Lifecycle Management
 
-### `npm run build`
+The main dashboard component subscribes to the price feed inside a React useEffect hook. When the component unmounts, the subscription is removed and the interval is cleared.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+This approach ensures that no background timers continue running after the component is unmounted and prevents memory leaks.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+useEffect(() => {
+  feed.subscribe(handlePrice);
+  feed.start();
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+  return () => {
+    feed.unsubscribe(handlePrice);
+    feed.stop();
+  };
+}, [handlePrice]);
 
-### `npm run eject`
+Pause and Resume Behavior
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+The Pause and Resume functionality controls the data stream by stopping and restarting the interval. When resumed, the widget continues receiving new price updates instead of replaying missed data.
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+This behavior reflects real-world trading dashboards, where paused streams typically resume with live data rather than historical replay.
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
+Chart Performance Trade-offs
+Limited Data Window
 
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
+The chart displays only the most recent 30 price updates, representing approximately one minute of data. Older values are discarded as new values arrive.
 
-## Learn More
+This decision ensures predictable memory usage and consistent rendering performance. The trade-off is that long-term historical data is not displayed.
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+Rendering Optimization
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+To minimize unnecessary re-renders, child components such as the chart, controls, and trend indicator are memoized using React.memo. The price update handler is memoized using useCallback.
+
+As a result, only the components directly affected by new price updates are re-rendered.
+
+Charting Library Selection
+
+Recharts was chosen for its responsive container support, smooth animations, and minimal setup requirements. While a custom SVG-based chart could provide slightly better performance, Recharts offers a balanced trade-off between development speed, readability, and performance.
+
+Animation and Update Frequency
+
+The chart uses smooth line animations while maintaining a moderate update frequency of two seconds. This avoids unnecessary CPU and GPU load while still providing a clear and fluid visual experience.
+
+Summary
+
+The asynchronous data stream is handled through a subscription-based service that cleanly separates data generation from presentation. Chart performance is optimized by limiting the data window and memoizing components. The overall design prioritizes clarity, maintainability, and realistic dashboard behavior.
